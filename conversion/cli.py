@@ -41,7 +41,7 @@ def convert_file(
 
     # Create output path if not specified
     if output_path is None:
-        output_path = input_path.with_name(f"{input_path.stem}_standard{input_path.suffix}")
+        output_path = input_path.with_name(f"{input_path.name}.standard.txt")
 
     # Create and run converter
     converter = create_converter(format_name)
@@ -91,7 +91,7 @@ Supported formats:
         "output",
         type=Path,
         nargs="?",
-        help="Output file path (default: <input>_standard)",
+        help="Output file path (default: <input>.standard.txt)",
     )
 
     parser.add_argument(
