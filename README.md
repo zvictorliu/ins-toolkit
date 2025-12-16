@@ -16,3 +16,9 @@ rtklib, gici, IE 等软件的输出格式不同，本工具将其统一为一种
 pip install -e .
 ins-convert -h
 ```
+
+## export_to_kfgins_gnss
+
+将标准格式导出为 [KF-GINS](https://github.com/i2Nav-WHU/KF-GINS) 所接受的 GNSS 输入格式
+
+该格式不带 Header
