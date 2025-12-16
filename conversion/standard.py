@@ -7,6 +7,7 @@ Format: Week GPSTime BLH Q ns SDe SDn SDu roll pitch heading
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Optional
 
 
@@ -57,3 +58,60 @@ class StandardFormat:
 
 
 STANDARD_HEADER = "%  Week GPSTime        Latitude     Longitude       H-Ell     Q    NS       SDEast      SDNorth     SDHeight  Roll         Pitch        Heading"
+
+
+def is_standard_format(path: Path, check_lines: int = 5) -> bool:
+    """Check if a file is in standard format.
+
+    Args:
+        path: Path to file to check
+        check_lines: Number of data lines to validate
+
+    Returns:
+        True if file appears to be in standard format
+    """
+    try:
+        with path.open("r") as f:
+            has_header = False
+            valid_lines = 0
+
+            for line in f:
+                stripped = line.strip()
+                if not stripped:
+                    continue
+
+                # Check for standard header
+                if stripped.startswith("%"):
+                    if "Week" in stripped and "GPSTime" in stripped:
+                        has_header = True
+                    continue
+
+                # Validate data line
+                parts = stripped.split()
+                if len(parts) < 13:
+                    return False
+
+                try:
+                    int(parts[0])      # week
+                    float(parts[1])    # gpstime
+                    float(parts[2])    # latitude
+                    float(parts[3])    # longitude
+                    float(parts[4])    # height
+                    int(parts[5])      # q
+                    int(parts[6])      # ns
+                    float(parts[7])    # sde
+                    float(parts[8])    # sdn
+                    float(parts[9])    # sdu
+                    float(parts[10])   # roll
+                    float(parts[11])   # pitch
+                    float(parts[12])   # heading
+                except ValueError:
+                    return False
+
+                valid_lines += 1
+                if valid_lines >= check_lines:
+                    break
+
+            return has_header and valid_lines > 0
+    except OSError:
+        return False
