@@ -22,3 +22,9 @@ ins-convert -h
 将标准格式导出为 [KF-GINS](https://github.com/i2Nav-WHU/KF-GINS) 所接受的 GNSS 输入格式
 
 该格式不带 Header
+
+## imu_to_antenna
+
+用于将 IMU 坐标转换为天线相位中心 (APC) 的坐标
+
+有些软件输出的是 IMU 坐标，有些则是 APC，一定要分清楚
