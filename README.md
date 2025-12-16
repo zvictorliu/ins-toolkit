@@ -28,3 +28,19 @@ ins-convert -h
 用于将 IMU 坐标转换为天线相位中心 (APC) 的坐标
 
 有些软件输出的是 IMU 坐标，有些则是 APC，一定要分清楚
+
+## IMU 格式说明
+
+行业内有统一的标准 .imr 格式，但是是非文本格式
+
+同时还有二进制文件
+
+[GICI](https://github.com/chichengcn/gici-open) 提供了转换工具：
+
+- imupack_to_text: Timestamp (GICI 所接受的imutext格式，unix)
+- imr_to_text: Tow
+
+两个转出来的结果时间戳部分是不一样的
+
+而 KF-GINS 接受的输入又不一样，而且它需要的是增量输入，而且是角度在前速度在后
+

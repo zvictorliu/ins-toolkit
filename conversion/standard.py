@@ -59,6 +59,10 @@ class StandardFormat:
 
 STANDARD_HEADER = "%  Week GPSTime        Latitude     Longitude       H-Ell     Q    NS       SDEast      SDNorth     SDHeight  Roll         Pitch        Heading"
 
+# Standard IMU format
+IMU_STANDARD_HEADER = "Tow    Acc-X    Acc-Y    Acc-Z    Gyro-X    Gyro-Y    Gyro-Z"
+IMU_STANDARD_FIELDS = ("Tow", "Acc-X", "Acc-Y", "Acc-Z", "Gyro-X", "Gyro-Y", "Gyro-Z")
+
 
 def is_standard_format(path: Path, check_lines: int = 5) -> bool:
     """Check if a file is in standard format.

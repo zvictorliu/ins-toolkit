@@ -138,9 +138,9 @@ def main() -> None:
             args.format,
             args.leap_seconds,
         )
-        print(f"✓ Converted {args.input} -> {output_path}")
+        print(f"✅ Converted {args.input} -> {output_path}")
     except Exception as e:
-        print(f"✗ Error: {e}", file=__import__("sys").stderr)
+        print(f"❌ Error: {e}", file=__import__("sys").stderr)
         raise SystemExit(1)
 
 
