@@ -1,0 +1,18 @@
+# INS-toolkit
+
+主要用于处理 INS 数据时常会遇到的一些工具，例如格式统一、施加旋转等
+
+## ins-convert
+
+用于统一解算结果文件
+
+rtklib, gici, IE 等软件的输出格式不同，本工具将其统一为一种格式
+
+定义的标准格式能够被 rtkplot 识别位置部分
+
+使用方法：
+
+```sh
+pip install -e .
+ins-convert -h
+```
