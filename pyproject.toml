@@ -23,15 +23,27 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
 ]
-dependencies = []
+dependencies = [
+    "matplotlib>=3.7.5",
+    "numpy>=1.24.4",
+]
 
 [project.urls]
-Homepage = "https://github.com/ins-toolkit/ins-toolkit"
-Repository = "https://github.com/ins-toolkit/ins-toolkit"
+Homepage = "https://github.com/zvictorliu/ins-toolkit"
+Repository = "https://github.com/zvictorliu/ins-toolkit"
+
+[[tool.uv.index]]
+url = "https://pypi.tuna.tsinghua.edu.cn/simple"
+default = true
 
 [project.scripts]
 ins-convert = "ins_toolkit.conversion.cli:main"
+ins-rotate-vector = "ins_toolkit.cli.rotate_vector:main"
+ins-imu-to-antenna = "ins_toolkit.cli.imu_to_antenna:main"
+ins-apply-rotation = "ins_toolkit.cli.apply_rotation:main"
+ins-plot-attitude = "ins_toolkit.cli.plot_attitude:main"
+ins-export-kfgins = "ins_toolkit.cli.export_to_kfgins_gnss:main"
 
 [tool.setuptools.packages.find]
-where = ["."]
+where = ["src"]
 include = ["ins_toolkit*"]
