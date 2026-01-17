@@ -29,6 +29,24 @@ ins-convert -h
 
 有些软件输出的是 IMU 坐标，有些则是 APC，一定要分清楚
 
+## ins-imu-gap-detector
+
+用于分析数据文件的时间戳间隔。
+
+该工具仅读取文件的**第一列**作为时间戳（支持 Unix 时间戳或周内秒等任何数值格式），并分析其间隔。
+
+使用方法：
+```sh
+# 仅分析第一列的时间间隔
+ins-imu-gap-detector input.txt
+
+# 分析间隔并根据理想频率计算丢帧/间隙数
+ins-imu-gap-detector input.txt --freq 200
+```
+该工具会输出两个文件：
+1. `input_dt.txt`: 按原始顺序包含时间戳及时间间隔（可选 GapCount）。
+2. `input_dt_sorted.txt`: 按时间间隔绝对值降序排列的结果，便于发现时间戳跳变、丢失或大幅度延迟。
+
 ## IMU 格式说明
 
 行业内有统一的标准 .imr 格式，但是是非文本格式

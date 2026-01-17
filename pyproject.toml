@@ -43,6 +43,7 @@ ins-imu-to-antenna = "ins_toolkit.cli.imu_to_antenna:main"
 ins-apply-rotation = "ins_toolkit.cli.apply_rotation:main"
 ins-plot-attitude = "ins_toolkit.cli.plot_attitude:main"
 ins-export-kfgins = "ins_toolkit.cli.export_to_kfgins_gnss:main"
+ins-imu-gap-detector = "ins_toolkit.cli.imu_gap_detector:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
