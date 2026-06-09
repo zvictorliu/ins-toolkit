@@ -72,11 +72,13 @@ Examples:
   ins-convert input.PosT output.pos --format post --leap-seconds 18.0
 
 Supported formats:
-  rtklib    - RTKLIB gnss.pos format
-  ie        - IE ie-uav.pos format
-  post      - PosT .PosT format
-  gici      - GICI .txt.ie format
-  ie_uav_lc - IE-UAV-LC ie-uav-lc.pos format
+  rtklib     - RTKLIB gnss.pos format
+  sensnav_gt - SensNav GT-*-1Hz.txt format
+  gpebl      - NMEA $GPEBL/$GPRMC log format
+  ie         - IE ie-uav.pos format
+  post       - PosT .PosT format
+  gici       - GICI .txt.ie format
+  ie_uav_lc  - IE-UAV-LC ie-uav-lc.pos format
         """,
     )
 
@@ -97,7 +99,7 @@ Supported formats:
     parser.add_argument(
         "--format",
         type=str,
-        choices=["rtklib", "ie", "post", "gici", "ie_uav_lc"],
+        choices=["rtklib", "sensnav_gt", "gpebl", "ie", "post", "gici", "ie_uav_lc"],
         help="Input file format (auto-detected if not specified)",
     )
 

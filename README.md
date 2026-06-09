@@ -6,7 +6,7 @@
 
 用于统一解算结果文件
 
-rtklib, gici, IE 等软件的输出格式不同，本工具将其统一为一种格式
+rtklib, gici, IE, SensNav GT, NMEA GPEBL 等软件的输出格式不同，本工具将其统一为一种格式
 
 定义的标准格式能够被 rtkplot 识别位置部分
 
@@ -61,4 +61,3 @@ ins-imu-gap-detector input.txt --freq 200
 两个转出来的结果时间戳部分是不一样的
 
 而 KF-GINS 接受的输入又不一样，而且它需要的是增量输入，而且是角度在前速度在后
-

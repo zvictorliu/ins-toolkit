@@ -10,18 +10,22 @@ from typing import Type
 
 from .base import BaseConverter
 from .rtklib import RTKLIBConverter
+from .sensnav_gt import SensNavGTConverter
 from .ie import IEConverter
 from .post import POSTConverter
 from .gici import GICIConverter
 from .ie_uav_lc import IE_UAV_LCConverter
+from .gpebl import GPEBLConverter
 
 
 # Registry of all available converters
 CONVERTERS: dict[str, Type[BaseConverter]] = {
     "rtklib": RTKLIBConverter,
+    "sensnav_gt": SensNavGTConverter,
     "ie": IEConverter,
     "post": POSTConverter,
     "gici": GICIConverter,
+    "gpebl": GPEBLConverter,
     "ie_uav_lc": IE_UAV_LCConverter,
 }
 
@@ -46,6 +50,20 @@ def detect_format(path: Path) -> str:
     if suffix == ".ie" or name_lower.endswith(".txt.ie"):
         return "gici"
 
+    # Check for NMEA GPEBL format
+    if suffix == ".txt":
+        try:
+            with path.open("r") as f:
+                for _ in range(50):
+                    line = f.readline()
+                    if not line:
+                        break
+                    stripped = line.strip()
+                    if stripped.startswith("$GPEBL,") or stripped.startswith("$GPRMC,"):
+                        return "gpebl"
+        except OSError:
+            pass
+
     # Check for post format
     if suffix == ".post" or "post" in name_lower:
         return "post"
@@ -58,6 +76,10 @@ def detect_format(path: Path) -> str:
     if "ie-uav" in name_lower or (suffix == ".pos" and "ie" in name_lower):
         return "ie"
 
+    # Check for SensNav GT format
+    if name_lower.startswith("gt-") and name_lower.endswith("-1hz.txt"):
+        return "sensnav_gt"
+
     # Check for rtklib format
     if "gnss" in name_lower or suffix == ".pos":
         return "rtklib"
@@ -69,10 +91,12 @@ def detect_format(path: Path) -> str:
 __all__ = [
     "BaseConverter",
     "RTKLIBConverter",
+    "SensNavGTConverter",
     "IEConverter",
     "POSTConverter",
     "GICIConverter",
     "IE_UAV_LCConverter",
+    "GPEBLConverter",
     "create_converter",
     "detect_format",
 ]
