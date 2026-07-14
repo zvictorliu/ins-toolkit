@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional
 
 
 @dataclass
@@ -27,15 +26,19 @@ class StandardFormat:
     roll: float
     pitch: float
     heading: float
+    length: float | None = None
 
     def to_string(self) -> str:
         """Convert to string format matching ie-uav-gnss.pos style."""
-        return (
+        line = (
             f"{self.week:>7} {self.gpstime:>11.4f} {self.latitude:>13.7f} "
             f"{self.longitude:>13.7f} {self.height:>11.4f} {self.q:>3} {self.ns:>5} "
             f"{self.sde:>11} {self.sdn:>11} {self.sdu:>11} "
             f"{self.roll:>13.7f} {self.pitch:>13.7f} {self.heading:>13.7f}"
         )
+        if self.length is not None:
+            line += f" {self.length:>13.7f}"
+        return line
 
     @classmethod
     def from_dict(cls, data: dict) -> StandardFormat:
@@ -54,10 +57,12 @@ class StandardFormat:
             roll=float(data.get("roll", 0.0)),
             pitch=float(data.get("pitch", 0.0)),
             heading=float(data.get("heading", 0.0)),
+            length=float(data["length"]) if data.get("length") is not None else None,
         )
 
 
 STANDARD_HEADER = "%  Week GPSTime        Latitude     Longitude       H-Ell     Q    NS       SDEast      SDNorth     SDHeight  Roll         Pitch        Heading"
+STANDARD_HEADER_WITH_LENGTH = f"{STANDARD_HEADER}       Length"
 
 # Standard IMU format
 IMU_STANDARD_HEADER = "Tow    Acc-X    Acc-Y    Acc-Z    Gyro-X    Gyro-Y    Gyro-Z"

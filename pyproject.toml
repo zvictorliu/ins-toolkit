@@ -33,7 +33,7 @@ Homepage = "https://github.com/zvictorliu/ins-toolkit"
 Repository = "https://github.com/zvictorliu/ins-toolkit"
 
 [[tool.uv.index]]
-url = "https://pypi.tuna.tsinghua.edu.cn/simple"
+url = "https://mirrors.aliyun.com/pypi/simple"
 default = true
 
 [project.scripts]

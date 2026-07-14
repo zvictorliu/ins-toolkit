@@ -11,14 +11,20 @@ from .base import BaseConverter
 
 SECONDS_PER_WEEK = 7 * 24 * 60 * 60
 GPS_EPOCH_UNIX = 315964800  # 1980-01-06 00:00:00 UTC
+GPEBL_HEADER = (
+    "%  Week GPSTime        Latitude     Longitude       H-Ell     Q    NS"
+    "       SDEast      SDNorth     SDHeight  Roll         Pitch        Heading"
+    "           Be            Bn            Bu        Length"
+)
 
 
 class GPEBLConverter(BaseConverter):
-    """Convert $GPEBL NMEA logs to standard format.
+    """Convert $GPEBL/$GNEBL NMEA logs to standard format.
 
     Input format:
         $GPRMC,...,ddmmyy,...
-        $GPEBL,tod,valid,Be,Bn,Bu,heading,pitch,roll*CS
+        $GPEBL,tod,valid,Be,Bn,Bu,heading,pitch,roll,length*CS
+        $GNEBL,tod,valid,Be,Bn,Bu,heading,pitch,roll,length*CS
 
     Output:
         Standard format with GPS week/time, attitude fields and zeroed position.
@@ -32,14 +38,15 @@ class GPEBLConverter(BaseConverter):
     def convert(self, input_path: Path, output_path: Path) -> None:
         """Convert GPEBL file to standard format."""
         with output_path.open("w") as out:
-            from ..standard import STANDARD_HEADER
-
-            out.write(STANDARD_HEADER + "\n")
-            for data in self.read_data(input_path):
-                out.write(data.to_string() + "\n")
+            out.write(GPEBL_HEADER + "\n")
+            with input_path.open("r") as f:
+                for line in self._read_lines(f, input_path):
+                    data = self._parse_line(line)
+                    if data is not None:
+                        out.write(self._to_output_string(data) + "\n")
 
     def _read_lines(self, f, input_path: Path) -> Iterator[str]:
-        """Read lines and attach the latest RMC date to each GPEBL sentence."""
+        """Read lines and attach the latest RMC date to each EBL sentence."""
         current_date: str | None = None
 
         for raw_line in f:
@@ -53,11 +60,11 @@ class GPEBLConverter(BaseConverter):
                     current_date = parts[9]
                 continue
 
-            if stripped.startswith("$GPEBL,") and current_date is not None:
+            if stripped.startswith(("$GPEBL,", "$GNEBL,")) and current_date is not None:
                 yield f"{current_date},{stripped}"
 
     def _parse_line(self, line: str) -> dict | None:
-        """Parse a GPEBL line with prepended ddmmyy date."""
+        """Parse an EBL line with prepended ddmmyy date."""
         parts = line.split(",")
         if len(parts) < 10:
             return None
@@ -71,7 +78,10 @@ class GPEBLConverter(BaseConverter):
             bu = float(parts[6])
             heading = float(parts[7])
             pitch = float(parts[8])
-            roll = float(parts[9].split("*", maxsplit=1)[0])
+            roll = float(parts[9])
+            length = None
+            if len(parts) > 10:
+                length = float(parts[10].split("*", maxsplit=1)[0])
 
             utc_time = self._nmea_to_unix(date_str, tod_str)
             gps_seconds = utc_time + self.leap_seconds - GPS_EPOCH_UNIX
@@ -86,15 +96,34 @@ class GPEBLConverter(BaseConverter):
                 "height": 0.0,
                 "q": valid,
                 "ns": 0,
-                "sde": be,
-                "sdn": bn,
-                "sdu": bu,
+                "sde": 0.0,
+                "sdn": 0.0,
+                "sdu": 0.0,
                 "roll": roll,
                 "pitch": pitch,
                 "heading": heading,
+                "be": be,
+                "bn": bn,
+                "bu": bu,
+                "length": length,
             }
         except (ValueError, IndexError):
             return None
+
+    def _to_output_string(self, data: dict) -> str:
+        """Format GPEBL output with baseline columns before length."""
+        line = (
+            f"{int(data['week']):>7} {float(data['gpstime']):>11.4f} "
+            f"{float(data['latitude']):>13.7f} {float(data['longitude']):>13.7f} "
+            f"{float(data['height']):>11.4f} {int(data['q']):>3} {int(data['ns']):>5} "
+            f"{float(data['sde']):>11} {float(data['sdn']):>11} {float(data['sdu']):>11} "
+            f"{float(data['roll']):>13.7f} {float(data['pitch']):>13.7f} "
+            f"{float(data['heading']):>13.7f} {float(data['be']):>13.7f} "
+            f"{float(data['bn']):>13.7f} {float(data['bu']):>13.7f}"
+        )
+        if data.get("length") is not None:
+            line += f" {float(data['length']):>13.7f}"
+        return line
 
     def _nmea_to_unix(self, date_str: str, tod_str: str) -> float:
         """Convert NMEA ddmmyy + hhmmss.sss to Unix UTC seconds."""

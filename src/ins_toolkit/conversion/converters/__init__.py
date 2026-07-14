@@ -59,7 +59,7 @@ def detect_format(path: Path) -> str:
                     if not line:
                         break
                     stripped = line.strip()
-                    if stripped.startswith("$GPEBL,") or stripped.startswith("$GPRMC,"):
+                    if stripped.startswith(("$GPEBL,", "$GNEBL,", "$GPRMC,")):
                         return "gpebl"
         except OSError:
             pass
