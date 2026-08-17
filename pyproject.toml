@@ -23,7 +23,9 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
 ]
-dependencies = []
+dependencies = [
+    "pymap3d>=3.1.0",
+]
 
 [project.urls]
 Homepage = "https://github.com/ins-toolkit/ins-toolkit"
@@ -31,7 +33,18 @@ Repository = "https://github.com/ins-toolkit/ins-toolkit"
 
 [project.scripts]
 ins-convert = "ins_toolkit.conversion.cli:main"
+ins-coord = "ins_toolkit.coordinates.cli:main"
 
-[tool.setuptools.packages.find]
-where = ["."]
-include = ["ins_toolkit*"]
+[tool.setuptools]
+packages = [
+    "ins_toolkit",
+    "ins_toolkit.conversion",
+    "ins_toolkit.conversion.converters",
+    "ins_toolkit.coordinates",
+]
+
+[tool.setuptools.package-dir]
+ins_toolkit = "."
+"ins_toolkit.conversion" = "conversion"
+"ins_toolkit.conversion.converters" = "conversion/converters"
+"ins_toolkit.coordinates" = "coordinates"
